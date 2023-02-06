@@ -72,7 +72,11 @@ function basis_overlap(A::FEDVROrRestricted, B)
 
     xa = axes(A, 1)
     for j ∈ axes(B,2)
-        f = x -> B[x,j]
+        # This is ugly; it is necessary since B[x,j] checks that x ⊆
+        # axes(B, 1), whereas B[[x],j:j] does not, and for the purposes of the
+        # transform, we wish to evaluate the basis functions as vanishing
+        # outside the axis, which the latter does.
+        f = x -> first(B[[x],j:j])
         S[:,j] .= A \ f.(xa)
     end
 
