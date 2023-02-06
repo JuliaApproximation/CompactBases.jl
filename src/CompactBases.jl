@@ -79,6 +79,8 @@ include("inner_products.jl")
 include("densities.jl")
 include("linear_operators.jl")
 
+include("basis_transforms.jl")
+
 
 """
     centers(B)
