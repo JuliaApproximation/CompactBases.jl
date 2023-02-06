@@ -1,11 +1,11 @@
 @testset "Basis transforms" begin
     A = BSpline(LinearKnotSet(7, 0, 2, 11))
     A′ = A[:,2:end-1]
-    B = FEDVR(range(0.0, 2.5, 5), 6)[:,2:end-1]
+    B = FEDVR(range(0.0, stop=2.5, length=5), 6)[:,2:end-1]
     C = StaggeredFiniteDifferences(0.03, 0.3, 0.01, 3.0)
-    D = FiniteDifferences(range(0.25,1.75,length=31))
+    D = FiniteDifferences(range(0.25, stop=1.75, length=31))
     E = BSpline(LinearKnotSet(9, -1, 3, 15))[:,2:end]
-    F = FiniteDifferences(range(1,4,step=0.1))
+    F = FiniteDifferences(range(1, stop=4, step=0.1))
 
     ex(B,f) = B \ f.(axes(B,1))
     bt(A,B,f) = basis_transform(A,B,ex(B,f))
