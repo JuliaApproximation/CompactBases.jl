@@ -50,6 +50,7 @@ using RecipesBase
 vandermonde(B::Basis) = B[locs(B),:]
 
 include("distributions.jl")
+include("orthogonality.jl")
 include("restricted_bases.jl")
 include("types.jl")
 include("unit_vectors.jl")
