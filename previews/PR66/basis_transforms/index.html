@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Basis transforms · CompactBases.jl</title><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.045/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.13.24/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script><script src="../assets/latex.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><a class="docs-logo" href="../"><img src="../assets/logo.svg" alt="CompactBases.jl logo"/></a><div class="docs-package-name"><span class="docs-autofit"><a href="../">CompactBases.jl</a></span></div><form class="docs-search" action="../search/"><input class="docs-search-query" id="documenter-search-query" name="q" type="text" placeholder="Search docs"/></form><ul class="docs-menu"><li><a class="tocitem" href="../">Home</a></li><li><a class="tocitem" href="../overview/">Overview</a></li><li><a class="tocitem" href="../inner_products/">Inner products &amp; norms</a></li><li><span class="tocitem">Operators</span><ul><li><a class="tocitem" href="../diagonal_operators/">Diagonal operators</a></li></ul></li><li><a class="tocitem" href="../densities/">Densities</a></li><li><span class="tocitem">Finite-differences</span><ul><li><a class="tocitem" href="../fd_overview/">Overview</a></li><li><a class="tocitem" href="../fd_non_uniform/">Non-uniform grids</a></li></ul></li><li><span class="tocitem">B-splines</span><ul><li><a class="tocitem" href="../bsplines/theory/">Theory</a></li><li><input class="collapse-toggle" id="menuitem-7-2" type="checkbox"/><label class="tocitem" for="menuitem-7-2"><span class="docs-label">Usage</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../bsplines/usage/">Basis creation</a></li><li><a class="tocitem" href="../bsplines/knot_sets/">Knot sets</a></li><li><input class="collapse-toggle" id="menuitem-7-2-3" type="checkbox"/><label class="tocitem" for="menuitem-7-2-3"><span class="docs-label">Splines</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../bsplines/splines/">Spline creation &amp; evaluation</a></li><li><a class="tocitem" href="../bsplines/function_approximation/">Function approximation</a></li></ul></li><li><a class="tocitem" href="../bsplines/operators/">Approximating operators</a></li><li><input class="collapse-toggle" id="menuitem-7-2-5" type="checkbox"/><label class="tocitem" for="menuitem-7-2-5"><span class="docs-label">Examples</span><i class="docs-chevron"></i></label><ul class="collapsed"><li><a class="tocitem" href="../bsplines/differentiation/">Differentiating functions</a></li><li><a class="tocitem" href="../bsplines/odes/">Ordinary differential equations</a></li><li><a class="tocitem" href="../bsplines/eigenproblems/">Eigenproblems</a></li></ul></li></ul></li></ul></li><li class="is-active"><a class="tocitem" href>Basis transforms</a><ul class="internal"><li><a class="tocitem" href="#Examples"><span>Examples</span></a></li><li><a class="tocitem" href="#Reference"><span>Reference</span></a></li></ul></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Basis transforms</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Basis transforms</a></li></ul></nav><div class="docs-right"><a class="docs-edit-link" href="https://github.com/JuliaApproximation/CompactBases.jl/blob/master/docs/src/basis_transforms.md#L" title="Edit on GitHub"><span class="docs-icon fab"></span><span class="docs-label is-hidden-touch">Edit on GitHub</span></a><a class="docs-settings-button fas fa-cog" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-sidebar-button fa fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a></div></header><article class="content" id="documenter-page"><h1 id="Transforms-between-different-bases"><a class="docs-heading-anchor" href="#Transforms-between-different-bases">Transforms between different bases</a><a id="Transforms-between-different-bases-1"></a><a class="docs-heading-anchor-permalink" href="#Transforms-between-different-bases" title="Permalink"></a></h1><p>Sometimes, we have a function <span>$f$</span> expanded over the basis functions of one basis <span>$A$</span>,</p><p class="math-container">\[f_A = A\vec{c}\]</p><p>and wish to re-express as an expansion over the basis functions of another basis <span>$B$</span>,</p><p class="math-container">\[f_B = B\vec{d}.\]</p><p>We thus want to solve <span>$f_A = f_B$</span> for <span>$\vec{d}$</span>; this is very easy, and follows the same reasoning as in <a href="../bsplines/theory/#Solving-equations">Solving equations</a>. We begin by projecting into the space <span>$B$</span> by using the projector <span>$BB^H$</span>:</p><p class="math-container">\[BB^HA\vec{c} =
+BB^HB\vec{d}.\]</p><p>This has to hold for any <span>$B$</span>, as long as the basis functions of <span>$B$</span> are linearly independent, and is then equivalent to</p><p class="math-container">\[B^HA\vec{c} =
+B^HB\vec{d},\]</p><p>the solution of which is</p><p class="math-container">\[\vec{d} =
+(B^HB)^{-1}
+B^HA
+\vec{c}
+\defd
+S_{BB}^{-1}
+S_{BA}
+\vec{c}.\]</p><p><a href="#CompactBases.basis_overlap"><code>basis_overlap</code></a> computes <span>$S_{BA}=B^HA$</span> and <a href="#CompactBases.basis_transform"><code>basis_transform</code></a> the full transformation matrix <span>$(B^HB)^{-1}B^HA$</span>; sometimes it may be desirable to perform the transformation manually in two steps, since the combined matrix may be dense whereas the constituents may be relatively sparse. For orthogonal bases, <span>$B^HB$</span> is naturally diagonal.</p><p>There is no requirement that the two bases span the same intervals, i.e. <code>axes(A,1)</code> and <code>axes(B,1)</code> need not be fully overlapping. Of course, if they are fully disjoint, the transform matrix will be zero. Additionally, some functions may not be well represented in a particular basis, e.g. the step function is not well approximated by B-splines (of order <span>$&gt;1$</span>), but poses no problem for finite-differences, except at the discontinuity. To judge if a transform is faithful thus amount to comparing the transformed expansion coefficients with those obtained by expanding the function in the target basis directly, instead of comparing reconstruction errors.</p><h2 id="Examples"><a class="docs-heading-anchor" href="#Examples">Examples</a><a id="Examples-1"></a><a class="docs-heading-anchor-permalink" href="#Examples" title="Permalink"></a></h2><p>We will now illustrate transformation between B-splines, FEDVR, and various finite-differences:</p><pre><code class="language-julia hljs">julia&gt; A = BSpline(LinearKnotSet(7, 0, 2, 11))
+BSpline{Float64} basis with typename(LinearKnotSet)(Float64) of order k = 7 on 0.0..2.0 (11 intervals)
+
+julia&gt; B = FEDVR(range(0.0, 2.5, 5), 6)[:,2:end-1]
+FEDVR{Float64} basis with 4 elements on 0.0..2.5, restricted to elements 1:4, basis functions 2..20 ⊂ 1..21
+
+julia&gt; C = StaggeredFiniteDifferences(0.03, 0.3, 0.01, 3.0)
+Staggered finite differences basis {Float64} on 0.0..3.066973760326056 with 90 points with spacing varying from 0.030040496962651875 to 0.037956283408020486
+
+julia&gt; D = FiniteDifferences(range(0.25,1.75,length=31))
+Finite differences basis {Float64} on 0.2..1.8 with 31 points spaced by Δx = 0.05
+
+julia&gt; E = BSpline(LinearKnotSet(9, -1, 3, 15))[:,2:end]
+BSpline{Float64} basis with typename(LinearKnotSet)(Float64) of order k = 9 on -1.0..3.0 (15 intervals), restricted to basis functions 2..23 ⊂ 1..23</code></pre><p>We use these bases to expand two test functions:</p><p class="math-container">\[f_1(x) = \exp\left[
+-\frac{(x-1)^2}{2\times0.2^2}
+\right]\]</p><p>and</p><p class="math-container">\[f_2(x) = \theta(x-0.5) - \theta(x-1.5),\]</p><p>where <span>$\theta(x)$</span> is the <a href="https://en.wikipedia.org/wiki/Heaviside_step_function">Heaviside step function</a>.</p><pre><code class="language-julia hljs">julia&gt; gauss(x) = exp(-(x-1.0).^2/(2*0.2^2))
+gauss (generic function with 1 method)
+
+julia&gt; u(x) = (0.5 &lt; x &lt; 1.5)*one(x)
+u (generic function with 1 method)</code></pre><p>If for example, we first expand <span>$f_1$</span> in B-splines (<span>$A$</span>), and then wish to project onto the staggered finite-differences (<span>$C$</span>), we do the following:</p><pre><code class="language-julia hljs">julia&gt; c = A \ gauss.(axes(A, 1))
+17-element Vector{Float64}:
+ -0.0003757237742430358
+  0.001655433792947186
+ -0.003950561899347059
+  0.00714774775995981
+ -0.011051108016208545
+  0.0173792655408227
+  0.04090160980771093
+  0.6336420285181446
+  1.3884690430556483
+  0.6336420285181449
+  0.04090160980771065
+  0.01737926554082302
+ -0.011051108016208311
+  0.007147747759958865
+ -0.00395056189934631
+  0.0016554337929467365
+ -0.00037572377424269145
+
+julia&gt; S_CA = basis_transform(C, A)
+90×17 SparseArrays.SparseMatrixCSC{Float64, Int64} with 1530 stored entries:
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⣿⣿⣿⣿⣿⣿⣿⣿⡇
+⠛⠛⠛⠛⠛⠛⠛⠛⠃
+
+julia&gt; S_CA*c
+90-element Vector{Float64}:
+  3.805531055898412e-5
+  1.6890846360940058e-5
+ -4.5403814886370545e-5
+ -4.121425310424971e-5
+  1.2245471085512564e-5
+  6.482348697494439e-5
+  8.896755347867799e-5
+  9.703404969825733e-5
+  0.0001290654548866452
+  0.00023543152355538763
+  0.0004663267687150117
+  ⋮
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+
+julia&gt; basis_transform(C, A, c) # Or transform without forming matrix
+90-element Vector{Float64}:
+  3.80553105589841e-5
+  1.6890846360940065e-5
+ -4.540381488637052e-5
+ -4.121425310424972e-5
+  1.2245471085512601e-5
+  6.482348697494439e-5
+  8.896755347867799e-5
+  9.703404969825729e-5
+  0.00012906545488664526
+  0.0002354315235553877
+  0.00046632676871501176
+  ⋮
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0
+  0.0</code></pre><p>In the plots below, we show each basis (labelled <span>$A-E$</span>), and their respective reconstructions of <span>$f_1$</span> and <span>$f_2$</span> as solid red lines, with the true functions shown as dashed black lines. For each basis–function combination, shown are also the expansion coefficients as red points joined by solid lines, as well as the expansion coefficients transformed from the other bases, as labelled in the legends. As an example, we see that first expanding in finite-differences <span>$D$</span> and then transforming to B-splines <span>$A$</span> is numerically unstable, leading to very large coefficients at the edges of <span>$D$</span>. Going <em>to</em> finite-differences is always stable, even though the results may not be accurate.</p><p><img src="../figures/basis_transforms.svg" alt="Transforms between bases"/></p><h2 id="Reference"><a class="docs-heading-anchor" href="#Reference">Reference</a><a id="Reference-1"></a><a class="docs-heading-anchor-permalink" href="#Reference" title="Permalink"></a></h2><article class="docstring"><header><a class="docstring-binding" id="CompactBases.basis_overlap" href="#CompactBases.basis_overlap"><code>CompactBases.basis_overlap</code></a> — <span class="docstring-category">Function</span></header><section><div><pre><code class="language-julia hljs">basis_overlap(A::FiniteDifferencesOrRestricted, B)</code></pre><p>Transforming to finite-differences is simple: just evaluate the basis functions of the source basis on the grid points, possibly weighting them.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaApproximation/CompactBases.jl/blob/c8d00ab65182f1cfa5eee891b78a5906bd224555/src/basis_transforms.jl#LL38-L44">source</a></section><section><div><pre><code class="language-julia hljs">basis_overlap(A::FEDVROrRestricted, B)</code></pre><p>Transforming to FEDVR is much the same as for finite-differences; evaluate at the quadrature nodes and scale by the weights. However, this has to be done per-element, so we feed it through the interpolation routines already setup for this.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaApproximation/CompactBases.jl/blob/c8d00ab65182f1cfa5eee891b78a5906bd224555/src/basis_transforms.jl#LL61-L68">source</a></section><section><div><pre><code class="language-julia hljs">basis_overlap(A::BSplineOrRestricted, B::Union{BSplineOrRestricted,FEDVROrRestricted})</code></pre><p>From a piecewise polynomial basis, i.e. B-splines or FEDVR, we can use Gaussian quadrature to compute the overlap matrix elements exactly. It is possible that we could derive better results, if we used the fact that FEDVR basis functions are orthogonal in the sense of the Gauss–Lobatto quadrature, but we leave that for later.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaApproximation/CompactBases.jl/blob/c8d00ab65182f1cfa5eee891b78a5906bd224555/src/basis_transforms.jl#LL111-L119">source</a></section></article><article class="docstring"><header><a class="docstring-binding" id="CompactBases.basis_transform" href="#CompactBases.basis_transform"><code>CompactBases.basis_transform</code></a> — <span class="docstring-category">Function</span></header><section><div><pre><code class="language-julia hljs">basis_transform(A, B)</code></pre><p>Compute the (possibly dense) basis transform matrix to go from <code>B</code> to <code>A</code>, via <a href="#CompactBases.basis_overlap"><code>basis_overlap</code></a> for orthogonal basis <code>A</code>:</p><p class="math-container">\[B^HA\]</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaApproximation/CompactBases.jl/blob/c8d00ab65182f1cfa5eee891b78a5906bd224555/src/basis_transforms.jl#LL3-L12">source</a></section><section><div><pre><code class="language-julia hljs">basis_transform(A, B)</code></pre><p>Compute the (possibly dense) basis transform matrix to go from <code>B</code> to <code>A</code>, via <a href="#CompactBases.basis_overlap"><code>basis_overlap</code></a> for non-orthogonal basis <code>A</code>:</p><p class="math-container">\[(B^HB)^{-1}B^HA\]</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaApproximation/CompactBases.jl/blob/c8d00ab65182f1cfa5eee891b78a5906bd224555/src/basis_transforms.jl#LL15-L24">source</a></section><section><div><pre><code class="language-julia hljs">basis_transform(A, B)</code></pre><p>Compute the (possibly dense) basis transform matrix to go from <code>B</code> to <code>A</code>, via <a href="#CompactBases.basis_overlap"><code>basis_overlap</code></a>, dispatching on the <a href="../#CompactBases.orthogonality"><code>orthogonality</code></a> trait of <code>A</code>.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaApproximation/CompactBases.jl/blob/c8d00ab65182f1cfa5eee891b78a5906bd224555/src/basis_transforms.jl#LL27-L33">source</a></section><section><div><pre><code class="language-julia hljs">basis_transform(A::BSplineOrRestricted, B::AbstractFiniteDifferences)</code></pre><p>This works via Vandermonde interpolation, which is potentially unstable. In this case, we do not provide <a href="#CompactBases.basis_overlap"><code>basis_overlap</code></a>.</p></div><a class="docs-sourcelink" target="_blank" href="https://github.com/JuliaApproximation/CompactBases.jl/blob/c8d00ab65182f1cfa5eee891b78a5906bd224555/src/basis_transforms.jl#LL149-L154">source</a></section></article></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../bsplines/eigenproblems/">« Eigenproblems</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 0.27.24 on <span class="colophon-date" title="Sunday 2 April 2023 01:22">Sunday 2 April 2023</span>. Using Julia version 1.8.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
