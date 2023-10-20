@@ -20,7 +20,7 @@ SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 
 [compat]
 ArnoldiMethod = "0.2"
-BandedMatrices = "0.16,0.17"
+BandedMatrices = "0.16,0.17, 1"
 BlockBandedMatrices = "0.11, 0.12"
 ContinuumArrays = "0.10, 0.11, 0.12"
 FastGaussQuadrature = "0.4, 0.5"
