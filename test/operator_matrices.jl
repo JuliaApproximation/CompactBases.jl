@@ -58,7 +58,7 @@ end
         B isa FEDVR || push!(products, ("R'VR", (R', V, R)))
         @testset "In-place materialization of $(name)" for (name,args) in products
             @test CompactBases.has_operator_matrix(args...)
-            M = applied(*, args...)
+            M = ApplyQuasiArray(*, args...)
             dest = similar(M)
             @test copyto!(dest, M) === dest
             @test dest == *(args...)
