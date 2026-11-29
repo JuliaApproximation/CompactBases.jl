@@ -341,20 +341,21 @@ function operator_matrix!(dest::SymTridiagonal{T},
     dest
 end
 
-function operator_matrix!(dest::Tridiagonal,
+function operator_matrix!(dest::Tridiagonal{T},
                           Ac::AdjointBasisOrRestricted{<:StaggeredFiniteDifferences},
                           Dc::QuasiAdjoint{<:Any, <:Derivative},
                           O::QuasiDiagonal,
                           D::Derivative,
-                          B::BasisOrRestricted{<:StaggeredFiniteDifferences})
+                          B::BasisOrRestricted{<:StaggeredFiniteDifferences}) where T
     A = parent(Ac)
     parent(A) == parent(B) ||
         throw(ArgumentError("Cannot multiply functions on different grids"))
 
     δ² = step(B)^2
-    dest.dl .= α̃(B)/δ²
+    f = r -> O.diag[max(zero(T),r)]
+    dest.dl .= α(B, f)/δ²
     dest.d .= -2β(B, f)/δ²
-    dest.du .= α(B)/δ²
+    dest.du .= α(B, f)/δ²
     dest
 end
 
@@ -628,9 +629,10 @@ function laplacian_correction!(∂²::ImplicitDerivative, ::NonUniform, B::Impli
         a = B.r[1]
         b = B.r[2] - a
 
-        # Eq. (35)
+        # Eq. (35); as for the bulk stencil (cf. β above), the
+        # Laplacian diagonal is -2β₁.
         num = b*(3a+4b)
-        ∂².Δ[1,1] = (3a - b)*(a+b)^2/(a^3*numb)
+        ∂².Δ[1,1] = -2(3a - b)*(a+b)^2/(a^3*num)
         ∂².M[1,1] = (a+b)^2*(a+3b)/(3a*num)
         ∂².M[1,2] = -(a-2b)*(a+b)/(3num)
     end

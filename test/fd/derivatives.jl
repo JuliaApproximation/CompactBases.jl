@@ -244,3 +244,56 @@ end
         end
     end
 end
+
+@testset "Boundary corrections" begin
+    @testset "Staggered R'D'ODR, Tridiagonal == SymTridiagonal" begin
+        R = StaggeredFiniteDifferences(0.01, 0.5, 0.1, 3.0)
+        x = axes(R,1)
+        D = Derivative(x)
+        n = size(R,2)
+        for g in (r -> 1 + r^2, r -> exp(-r), r -> 1.0)
+            O = QuasiDiagonal(g.(x))
+            ref = R'*D'*O*D*R
+            @test ref isa SymTridiagonal
+            # Explicitly materialize into a Tridiagonal (ApplyQuasiArray,
+            # not applied(...), to reach operator_matrix!).
+            dest = Tridiagonal(zeros(n-1), zeros(n), zeros(n-1))
+            copyto!(dest, ApplyQuasiArray(*, R', D', O, D, R))
+            @test dest == ref
+        end
+    end
+
+    @testset "Implicit FD, non-uniform, ℓ = 1: first row exact for r², r³" begin
+        # Near the origin, ℓ = 1 solutions behave as r², and the
+        # first row of M ψ'' = Δ ψ (with ψ(0) = 0) should be exact
+        # for r² and r³, cf. Eq. (35) of Patchkovskii (2016).
+        for (ρmin, ρmax) in [(0.2, 0.5), (0.05, 0.5), (0.01, 0.3)]
+            R = ImplicitFiniteDifferences(ρmin, ρmax, 0.1, 10.0)
+            CD = CoulombDerivative(Derivative(axes(R,1)), 1.0, 1)
+            ∂² = R'*CD'*CD*R
+            r₁,r₂ = R.r[1],R.r[2]
+            for (ψ,ψ″) in [(r -> r^2, r -> 2one(r)), (r -> r^3, r -> 6r)]
+                @test ∂².M[1,1]*ψ″(r₁) + ∂².M[1,2]*ψ″(r₂) ≈ ∂².Δ[1,1]*ψ(r₁) + ∂².Δ[1,2]*ψ(r₂)
+            end
+        end
+    end
+
+    @testset "Implicit FD, non-uniform, ℓ = 1: hydrogen eigenvalues" begin
+        # On a coarse grid, the error is dominated by the boundary,
+        # and the correction should improve the eigenvalues
+        # significantly.
+        R = ImplicitFiniteDifferences(0.2, 0.5, 0.1, 80.0)
+        r = axes(R,1)
+        ℓ, nev = 1, 3
+        λₐ = -inv.(2((1:nev) .+ ℓ).^2)
+        errors = map((CoulombDerivative(Derivative(r), 1, ℓ), Derivative(r))) do D
+            Tm = apply(*, R', D', D, R) / -2 + R'*QuasiDiagonal((r -> ℓ*(ℓ+1)/2r^2).(r))*R
+            H = Tm + R'*QuasiDiagonal((r -> -inv(r)).(r))*R
+            λ,_ = diagonalize_hamiltonian(H, R, nev, 1.1λₐ[1])
+            maximum(abs, real.(λ) - λₐ)
+        end
+        corrected, uncorrected = errors
+        @test corrected < 1e-6
+        @test corrected < uncorrected/10
+    end
+end
