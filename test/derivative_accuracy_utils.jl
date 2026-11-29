@@ -68,7 +68,7 @@ function error_slopes(hs, ϵ, names, verbosity=0)
     end
 
     if verbosity > 0
-        pretty_table([hs ϵ], header=vcat("h", ["$(name) [$(slope)]"
+        pretty_table([hs ϵ], column_labels=vcat("h", ["$(name) [$(slope)]"
                                                for (name,slope) in zip(names,slopes)]))
         plt = lineplot(loghs, logϵ[:,1], name=names[1], xlabel="log10(h)", ylabel="log10(error)")
         for j = 2:n
@@ -129,9 +129,9 @@ end
 
 function diagonalize_hamiltonian(H, R::B, nev, σ; method=:arnoldi_shift_invert) where {B<:AbstractQuasiMatrix}
     A,target = if method == :arnoldi_shift_invert
-        ShiftAndInvert(H, R, σ), LR()
+        ShiftAndInvert(H, R, σ), :LR
     else
-        H, SR()
+        H, :SR
     end
     schurQR,history = partialschur(A, nev=nev, which=target)
 

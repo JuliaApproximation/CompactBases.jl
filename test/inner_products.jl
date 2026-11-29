@@ -60,7 +60,11 @@
 
         @test metric(R) == S
         @test metric_shape(R) <: MS
-        @test matrix_element_metric(R) == MatElMetric
+        # On Julia < 1.13, comparing a BandedMatrix with Fill storage
+        # to a UniformScaling errors in BandedMatrices.jl (via
+        # one(::BandedMatrix)), hence we compare the dense matrix.
+        mem = matrix_element_metric(R)
+        @test (mem isa AbstractMatrix ? Matrix(mem) : mem) == MatElMetric
     end
 
     @warn "Need to test inner products with restricted bases as well"

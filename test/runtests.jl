@@ -11,6 +11,7 @@ import ContinuumArrays: ℵ₁, Inclusion
 using LinearAlgebra
 using BandedMatrices
 using BlockBandedMatrices
+using BlockArrays
 using SparseArrays
 
 using LazyArrays
@@ -41,4 +42,5 @@ include("derivative_accuracy_utils.jl")
     include("linear_operators.jl")
     include("orthogonality.jl")
     include("basis_transforms.jl")
+    include("lazy_derivatives.jl")
 end

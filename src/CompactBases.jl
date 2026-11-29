@@ -41,10 +41,11 @@ using FillArrays
 using OffsetArrays
 using BandedMatrices
 using BlockBandedMatrices
+using BlockArrays
 
 using FastGaussQuadrature
 
-using Formatting
+using Format
 using RecipesBase
 
 vandermonde(B::Basis) = B[locs(B),:]
@@ -74,6 +75,8 @@ include("fedvr_derivatives.jl")
 
 include("bsplines.jl")
 include("bspline_derivatives.jl")
+
+include("lazy_derivatives.jl")
 
 include("inner_products.jl")
 include("densities.jl")
@@ -107,6 +110,16 @@ i.e. `Diagonal`, `BandedMatrix`, etc.
 """
 metric_shape(B::BasisOrRestricted) = typeof(metric(B))
 
+# Equivalent to `A == B`, but comparisons between a matrix and a
+# `UniformScaling` are performed elementwise on the diagonal, since on
+# Julia < 1.13, `A == J` is implemented via `one(A)`, which is not
+# supported by all matrix types (e.g. `BandedMatrix` with `Fill`
+# storage, as returned by the finite-differences mass matrices).
+same_metric(A, B) = A == B
+same_metric(A::AbstractMatrix, J::UniformScaling) =
+    size(A,1) == size(A,2) && isdiag(A) && all(==(J.λ), diag(A))
+same_metric(J::UniformScaling, A::AbstractMatrix) = same_metric(A, J)
+
 function matrix_element_metric(B::BasisOrRestricted)
     # For non-orthogonal bases, we need to apply the metric inverse,
     # after computing the action of a matrix representation of a
@@ -119,7 +132,7 @@ function matrix_element_metric(B::BasisOrRestricted)
     # need to use the metric for the inner product.
     S = metric(B)
     oS = operator_metric(B)
-    oS == S ? I : (oS \ S)
+    same_metric(oS, S) ? I : (oS \ S)
 end
 
 export AbstractFiniteDifferences,

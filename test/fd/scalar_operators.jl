@@ -1,7 +1,10 @@
 @testset "Mass matrices and inverses" begin
     R = FiniteDifferences(20,0.2)
     @testset "Mass matrix" begin
-        @test R'R == step(R)*I
+        # On Julia < 1.13, comparing a BandedMatrix with Fill storage
+        # to a UniformScaling errors in BandedMatrices.jl (via
+        # one(::BandedMatrix)), hence we compare the dense matrix.
+        @test Matrix(R'R) == step(R)*I
     end
     @testset "Inverses" begin
         R⁻¹ = pinv(R)

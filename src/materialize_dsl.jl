@@ -104,7 +104,21 @@ macro materialize(expr)
 
     copytos! = map(body -> generate_copyto!(body, factor_names, Msig), bodies[2:end])
 
+    # Since ContinuumArrays v0.13, two-factor products are not
+    # simplified via `simplifiable`/`_simplify`, but by dispatching
+    # directly on `mul` (cf. ContinuumArrays.@simplify).
+    two_factor_mul = if length(factors) == 2
+        quote
+            ContinuumArrays.mul($(factors...)) =
+                LazyArrays._simplify($op, $(factor_names.args...))
+        end
+    else
+        :()
+    end
+
     f = quote
+        $(two_factor_mul)
+
         function Base.similar(applied_obj::$Msig, ::Type{$T}=eltype(applied_obj)) where $T
             $(factor_names) = applied_obj.args
             $(sim_body.args[2])
