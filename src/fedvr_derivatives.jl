@@ -65,33 +65,42 @@ derop!(A, B::FEDVROrRestricted, n::Integer) =
 ContinuumArrays.MemoryLayout(::Type{<:BasisOrRestricted{<:FEDVR}}) = ContinuumArrays.BasisLayout()
 ContinuumArrays.MemoryLayout(::Type{<:AdjointBasisOrRestricted{<:FEDVR}}) = ContinuumArrays.AdjointBasisLayout{ContinuumArrays.BasisLayout}()
 
-@materialize function *(Ac::AdjointBasisOrRestricted{<:FEDVR},
-                        D::Derivative,
-                        B::BasisOrRestricted{<:FEDVR})
-    T -> begin
-        Matrix(undef, B, T)
-    end
-    dest::AbstractMatrix{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
-
-        derop!(dest, B, 1)
-    end
+function operator_matrix(::Type{T},
+                         Ac::AdjointBasisOrRestricted{<:FEDVR},
+                         D::Derivative,
+                         B::BasisOrRestricted{<:FEDVR}) where T
+    Matrix(undef, B, T)
 end
 
-@materialize function *(Ac::AdjointBasisOrRestricted{<:FEDVR},
-                        Dc::QuasiAdjoint{<:Any,<:Derivative},
-                        D::Derivative,
-                        B::BasisOrRestricted{<:FEDVR})
-    T -> begin
-        Matrix(undef, B, T)
-    end
-    dest::AbstractMatrix{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
+function operator_matrix!(dest::AbstractMatrix,
+                          Ac::AdjointBasisOrRestricted{<:FEDVR},
+                          D::Derivative,
+                          B::BasisOrRestricted{<:FEDVR})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
 
-        derop!(dest, B, 2)
-    end
+    derop!(dest, B, 1)
+    dest
+end
+
+function operator_matrix(::Type{T},
+                         Ac::AdjointBasisOrRestricted{<:FEDVR},
+                         Dc::QuasiAdjoint{<:Any, <:Derivative},
+                         D::Derivative,
+                         B::BasisOrRestricted{<:FEDVR}) where T
+    Matrix(undef, B, T)
+end
+
+function operator_matrix!(dest::AbstractMatrix,
+                          Ac::AdjointBasisOrRestricted{<:FEDVR},
+                          Dc::QuasiAdjoint{<:Any, <:Derivative},
+                          D::Derivative,
+                          B::BasisOrRestricted{<:FEDVR})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
+
+    derop!(dest, B, 2)
+    dest
 end

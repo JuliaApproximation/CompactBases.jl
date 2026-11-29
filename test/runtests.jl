@@ -42,5 +42,5 @@ include("derivative_accuracy_utils.jl")
     include("linear_operators.jl")
     include("orthogonality.jl")
     include("basis_transforms.jl")
-    include("lazy_derivatives.jl")
+    include("operator_matrices.jl")
 end

@@ -21,7 +21,7 @@ import Base: eltype, axes, size, ==, getindex, checkbounds, copyto!, similar, sh
 import Base.Broadcast: materialize
 
 using ContinuumArrays
-import ContinuumArrays: Basis, ℵ₁, Derivative, Inclusion, @simplify, simplifiable, _simplify,
+import ContinuumArrays: Basis, ℵ₁, Derivative, Inclusion, @simplify,
     AbstractQuasiArrayApplyStyle
 
 using QuasiArrays
@@ -70,7 +70,7 @@ include("knot_sets.jl")
 include("quadrature.jl")
 include("skewtridiag.jl")
 
-include("materialize_dsl.jl")
+include("operator_matrices.jl")
 
 include("coulomb_derivative.jl")
 
@@ -85,8 +85,6 @@ include("fedvr_derivatives.jl")
 
 include("bsplines.jl")
 include("bspline_derivatives.jl")
-
-include("lazy_derivatives.jl")
 
 include("inner_products.jl")
 include("densities.jl")

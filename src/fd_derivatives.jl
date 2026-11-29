@@ -219,117 +219,156 @@ function derivative_matrix(::Type{T}, Ac, B, diff_order) where T
     end
 end
 
-@materialize function *(Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
-                        D::Derivative,
-                        B::BasisOrRestricted{<:AbstractFiniteDifferences})
-    T -> begin
-        derivative_matrix(T, Ac, B, 1)
-    end
-    dest::Tridiagonal{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
-
-        # Central difference approximation
-        μ = 2step(B)
-        dest.dl .= -δ̃(B)/μ
-        dest.d .= γ(B)/μ
-        dest.du .= δ(B)/μ
-    end
-    dest::BandedMatrix{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
-
-        dl,d,du = bandrange(dest)
-        # Central difference approximation
-        μ = 2step(B)
-        dest[Band(dl)] .= -δ̃(A,B,-1)/μ
-        dest[Band(d)] .= γ(A,B)/μ
-        dest[Band(du)] .= δ(A,B,1)/μ
-    end
+function operator_matrix(::Type{T},
+                         Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                         D::Derivative,
+                         B::BasisOrRestricted{<:AbstractFiniteDifferences}) where T
+    derivative_matrix(T, Ac, B, 1)
 end
 
-@materialize function *(Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
-                        Dc::QuasiAdjoint{<:Any,<:Derivative},
-                        D::Derivative,
-                        B::BasisOrRestricted{<:AbstractFiniteDifferences})
-    T -> begin
-        derivative_matrix(T, Ac, B, 2)
-    end
-    dest::SymTridiagonal{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
+function operator_matrix!(dest::Tridiagonal,
+                          Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                          D::Derivative,
+                          B::BasisOrRestricted{<:AbstractFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
 
-        δ² = step(B)^2
-        dest.dv .= -2β(B)/δ²
-        dest.ev .= α(B)/δ²
-    end
-    dest::Tridiagonal{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
-
-        δ² = step(B)^2
-        dest.dl .= α̃(B)/δ²
-        dest.d .= -2β(B)/δ²
-        dest.du .= α(B)/δ²
-    end
-    dest::BandedMatrix{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
-
-        dl,d,du = bandrange(dest)
-        δ² = step(B)^2
-        dest[Band(dl)] .= α̃(A,B,-1)/δ²
-        dest[Band(d)] .= -2β(A,B)/δ²
-        dest[Band(du)] .= α(A,B,1)/δ²
-    end
+    # Central difference approximation
+    μ = 2step(B)
+    dest.dl .= -δ̃(B)/μ
+    dest.d .= γ(B)/μ
+    dest.du .= δ(B)/μ
+    dest
 end
 
-@materialize function *(Ac::AdjointBasisOrRestricted{<:StaggeredFiniteDifferences},
-                        Dc::QuasiAdjoint{<:Any,<:Derivative},
-                        O::QuasiDiagonal,
-                        D::Derivative,
-                        B::BasisOrRestricted{<:StaggeredFiniteDifferences})
-    T -> begin
-        derivative_matrix(T, Ac, B, 2)
-    end
-    dest::SymTridiagonal{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
+function operator_matrix!(dest::BandedMatrix,
+                          Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                          D::Derivative,
+                          B::BasisOrRestricted{<:AbstractFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
 
-        δ² = step(B)^2
-        f = r -> O.diag[max(zero(T),r)]
-        dest.dv .= -2β(B,f)/δ²
-        dest.ev .= α(B,f)/δ²
-    end
-    dest::Tridiagonal{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
-
-        δ² = step(B)^2
-        dest.dl .= α̃(B)/δ²
-        dest.d .= -2β(B, f)/δ²
-        dest.du .= α(B)/δ²
-    end
-    # dest::BandedMatrix{T} -> begin
-    #     A = parent(Ac)
-    #     parent(A) == parent(B) ||
-    #         throw(ArgumentError("Cannot multiply functions on different grids"))
-
-    #     dl,d,du = bandrange(dest)
-    #     δ² = step(B)^2
-    #     dest[Band(dl)] .= α̃(A,B,-1)/δ²
-    #     # Need to include f here
-    #     dest[Band(d)] .= -2β(A,B)/δ²
-    #     dest[Band(du)] .= α(A,B,1)/δ²
-    # end
+    dl,d,du = bandrange(dest)
+    # Central difference approximation
+    μ = 2step(B)
+    dest[Band(dl)] .= -δ̃(A,B,-1)/μ
+    dest[Band(d)] .= γ(A,B)/μ
+    dest[Band(du)] .= δ(A,B,1)/μ
+    dest
 end
+
+function operator_matrix(::Type{T},
+                         Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                         Dc::QuasiAdjoint{<:Any, <:Derivative},
+                         D::Derivative,
+                         B::BasisOrRestricted{<:AbstractFiniteDifferences}) where T
+    derivative_matrix(T, Ac, B, 2)
+end
+
+function operator_matrix!(dest::SymTridiagonal,
+                          Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                          Dc::QuasiAdjoint{<:Any, <:Derivative},
+                          D::Derivative,
+                          B::BasisOrRestricted{<:AbstractFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
+
+    δ² = step(B)^2
+    dest.dv .= -2β(B)/δ²
+    dest.ev .= α(B)/δ²
+    dest
+end
+
+function operator_matrix!(dest::Tridiagonal,
+                          Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                          Dc::QuasiAdjoint{<:Any, <:Derivative},
+                          D::Derivative,
+                          B::BasisOrRestricted{<:AbstractFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
+
+    δ² = step(B)^2
+    dest.dl .= α̃(B)/δ²
+    dest.d .= -2β(B)/δ²
+    dest.du .= α(B)/δ²
+    dest
+end
+
+function operator_matrix!(dest::BandedMatrix,
+                          Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                          Dc::QuasiAdjoint{<:Any, <:Derivative},
+                          D::Derivative,
+                          B::BasisOrRestricted{<:AbstractFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
+
+    dl,d,du = bandrange(dest)
+    δ² = step(B)^2
+    dest[Band(dl)] .= α̃(A,B,-1)/δ²
+    dest[Band(d)] .= -2β(A,B)/δ²
+    dest[Band(du)] .= α(A,B,1)/δ²
+    dest
+end
+
+function operator_matrix(::Type{T},
+                         Ac::AdjointBasisOrRestricted{<:StaggeredFiniteDifferences},
+                         Dc::QuasiAdjoint{<:Any, <:Derivative},
+                         O::QuasiDiagonal,
+                         D::Derivative,
+                         B::BasisOrRestricted{<:StaggeredFiniteDifferences}) where T
+    derivative_matrix(T, Ac, B, 2)
+end
+
+function operator_matrix!(dest::SymTridiagonal{T},
+                          Ac::AdjointBasisOrRestricted{<:StaggeredFiniteDifferences},
+                          Dc::QuasiAdjoint{<:Any, <:Derivative},
+                          O::QuasiDiagonal,
+                          D::Derivative,
+                          B::BasisOrRestricted{<:StaggeredFiniteDifferences}) where T
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
+
+    δ² = step(B)^2
+    f = r -> O.diag[max(zero(T),r)]
+    dest.dv .= -2β(B,f)/δ²
+    dest.ev .= α(B,f)/δ²
+    dest
+end
+
+function operator_matrix!(dest::Tridiagonal,
+                          Ac::AdjointBasisOrRestricted{<:StaggeredFiniteDifferences},
+                          Dc::QuasiAdjoint{<:Any, <:Derivative},
+                          O::QuasiDiagonal,
+                          D::Derivative,
+                          B::BasisOrRestricted{<:StaggeredFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
+
+    δ² = step(B)^2
+    dest.dl .= α̃(B)/δ²
+    dest.d .= -2β(B, f)/δ²
+    dest.du .= α(B)/δ²
+    dest
+end
+
+# dest::BandedMatrix{T} -> begin
+#     A = parent(Ac)
+#     parent(A) == parent(B) ||
+#         throw(ArgumentError("Cannot multiply functions on different grids"))
+#     dl,d,du = bandrange(dest)
+#     δ² = step(B)^2
+#     dest[Band(dl)] .= α̃(A,B,-1)/δ²
+#     # Need to include f here
+#     dest[Band(d)] .= -2β(A,B)/δ²
+#     dest[Band(du)] .= α(A,B,1)/δ²
+# end
 
 # *** Implicit derivatives
 
@@ -450,13 +489,22 @@ function implicit_derivative(::Type{T}, M, difforder) where T
                        implicit_lhs(last(M.args), difforder))
 end
 
-LazyArrays.simplifiable(::typeof(*), ::AdjointBasisOrRestricted{B}, ::Derivative, ::BasisOrRestricted{B}) where {T,B<:ImplicitFiniteDifferences{T}} = Val(true)
-LazyArrays._simplify(::typeof(*), A::AdjointBasisOrRestricted{B}, D::Derivative, C::BasisOrRestricted{B})  where {T,B<:ImplicitFiniteDifferences{T}} =
-        implicit_derivative(T, ApplyQuasiArray(*,A,D,C), 1)
+# The matrix elements of implicit finite-differences are computed by
+# the same three-point stencils as for the explicit finite-differences
+# (via operator_matrix/operator_matrix!), but the resulting operator
+# is an ImplicitDerivative, which also includes the left-hand side
+# matrix.
 
-LazyArrays.simplifiable(::typeof(*), ::AdjointBasisOrRestricted{B}, ::QuasiAdjoint{T,<:Derivative}, ::Derivative, ::BasisOrRestricted{B}) where {T,B<:ImplicitFiniteDifferences{T}} = Val(true)
-LazyArrays._simplify(::typeof(*), Ac::AdjointBasisOrRestricted{B}, Dc::QuasiAdjoint{T,<:Derivative}, D::Derivative, A::BasisOrRestricted{B}) where {T,B<:ImplicitFiniteDifferences{T}} =
-        implicit_derivative(T, ApplyQuasiArray(*,Ac,Dc,D,A), 2)
+materialize_operator(Ac::AdjointBasisOrRestricted{B},
+                     D::Derivative,
+                     C::BasisOrRestricted{B}) where {T,B<:ImplicitFiniteDifferences{T}} =
+    implicit_derivative(T, ApplyQuasiArray(*,Ac,D,C), 1)
+
+materialize_operator(Ac::AdjointBasisOrRestricted{B},
+                     Dc::QuasiAdjoint{T,<:Derivative},
+                     D::Derivative,
+                     A::BasisOrRestricted{B}) where {T,B<:ImplicitFiniteDifferences{T}} =
+    implicit_derivative(T, ApplyQuasiArray(*,Ac,Dc,D,A), 2)
 
 # *** Coulomb derivatives
 
@@ -518,25 +566,28 @@ end
 gradient_correction!(∂, B::ImplicitFiniteDifferences, Z, ℓ) =
     gradient_correction!(∂, distribution(B), B::ImplicitFiniteDifferences, Z, ℓ)
 
-@materialize function *(Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
-                        CD::CoulombDerivative,
-                        B::BasisOrRestricted{<:AbstractFiniteDifferences})
-    T -> begin
-        derivative_matrix(T, Ac, B, 1)
-    end
-    dest::AbstractMatrix{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
+function operator_matrix(::Type{T},
+                         Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                         CD::CoulombDerivative,
+                         B::BasisOrRestricted{<:AbstractFiniteDifferences}) where T
+    derivative_matrix(T, Ac, B, 1)
+end
 
-        D = CD.D
+function operator_matrix!(dest::AbstractMatrix,
+                          Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                          CD::CoulombDerivative,
+                          B::BasisOrRestricted{<:AbstractFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
 
-        copyto!(dest, ApplyQuasiArray(*,Ac,D,A))
-        if first(indices(parent(Ac),2)) == first(indices(B,2)) == 1
-            gradient_correction!(dest, parent(B), CD.Z, CD.ℓ)
-        end
-        dest
+    D = CD.D
+
+    copyto!(dest, ApplyQuasiArray(*,Ac,D,A))
+    if first(indices(parent(Ac),2)) == first(indices(B,2)) == 1
+        gradient_correction!(dest, parent(B), CD.Z, CD.ℓ)
     end
+    dest
 end
 
 function laplacian_correction!(∂²::AbstractMatrix, B::StaggeredFiniteDifferences, Z, ℓ)
@@ -593,58 +644,68 @@ laplacian_correction!(∂²::ImplicitDerivative, B::ImplicitFiniteDifferences, Z
 laplacian_correction!(∂², B::AbstractFiniteDifferences, Z, ℓ) = ∂²
 
 
-@materialize function *(Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
-                        CDc::QuasiAdjoint{<:Any,<:CoulombDerivative},
-                        CD::CoulombDerivative,
-                        B::BasisOrRestricted{<:AbstractFiniteDifferences})
-    T -> begin
-        derivative_matrix(T, Ac, B, 2)
-    end
-    dest::AbstractMatrix{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
-
-        @assert parent(CDc).Z == CD.Z
-        Dc = adjoint(parent(CDc).D)
-        D = CD.D
-
-        copyto!(dest, ApplyQuasiArray(*,Ac,Dc,D,A))
-        if first(indices(parent(Ac),2)) == first(indices(B,2)) == 1
-            laplacian_correction!(dest, parent(B), CD.Z, CD.ℓ)
-        end
-        dest
-    end
+function operator_matrix(::Type{T},
+                         Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                         CDc::QuasiAdjoint{<:Any, <:CoulombDerivative},
+                         CD::CoulombDerivative,
+                         B::BasisOrRestricted{<:AbstractFiniteDifferences}) where T
+    derivative_matrix(T, Ac, B, 2)
 end
 
-@materialize function *(Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
-                        CDc::QuasiAdjoint{<:Any,<:CoulombDerivative},
-                        O::QuasiDiagonal,
-                        CD::CoulombDerivative,
-                        B::BasisOrRestricted{<:AbstractFiniteDifferences})
-    T -> begin
-        derivative_matrix(T, Ac, B, 2)
-    end
-    dest::AbstractMatrix{T} -> begin
-        A = parent(Ac)
-        parent(A) == parent(B) ||
-            throw(ArgumentError("Cannot multiply functions on different grids"))
+function operator_matrix!(dest::AbstractMatrix,
+                          Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                          CDc::QuasiAdjoint{<:Any, <:CoulombDerivative},
+                          CD::CoulombDerivative,
+                          B::BasisOrRestricted{<:AbstractFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
 
-        @assert parent(CDc).Z == CD.Z
-        Dc = adjoint(parent(CDc).D)
-        D = CD.D
+    @assert parent(CDc).Z == CD.Z
+    Dc = adjoint(parent(CDc).D)
+    D = CD.D
 
-        copyto!(dest, ApplyQuasiArray(*,Ac,Dc,O,D,A))
-        if first(indices(parent(Ac),2)) == first(indices(B,2)) == 1
-            laplacian_correction!(dest, parent(B), CD.Z, CD.ℓ)
-        end
-        dest
+    copyto!(dest, ApplyQuasiArray(*,Ac,Dc,D,A))
+    if first(indices(parent(Ac),2)) == first(indices(B,2)) == 1
+        laplacian_correction!(dest, parent(B), CD.Z, CD.ℓ)
     end
+    dest
+end
+
+function operator_matrix(::Type{T},
+                         Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                         CDc::QuasiAdjoint{<:Any, <:CoulombDerivative},
+                         O::QuasiDiagonal,
+                         CD::CoulombDerivative,
+                         B::BasisOrRestricted{<:AbstractFiniteDifferences}) where T
+    derivative_matrix(T, Ac, B, 2)
+end
+
+function operator_matrix!(dest::AbstractMatrix,
+                          Ac::AdjointBasisOrRestricted{<:AbstractFiniteDifferences},
+                          CDc::QuasiAdjoint{<:Any, <:CoulombDerivative},
+                          O::QuasiDiagonal,
+                          CD::CoulombDerivative,
+                          B::BasisOrRestricted{<:AbstractFiniteDifferences})
+    A = parent(Ac)
+    parent(A) == parent(B) ||
+        throw(ArgumentError("Cannot multiply functions on different grids"))
+
+    @assert parent(CDc).Z == CD.Z
+    Dc = adjoint(parent(CDc).D)
+    D = CD.D
+
+    copyto!(dest, ApplyQuasiArray(*,Ac,Dc,O,D,A))
+    if first(indices(parent(Ac),2)) == first(indices(B,2)) == 1
+        laplacian_correction!(dest, parent(B), CD.Z, CD.ℓ)
+    end
+    dest
 end
 
 
-LazyArrays.simplifiable(::typeof(*), ::AdjointBasisOrRestricted{R}, ::CoulombDerivative, ::BasisOrRestricted{R}) where {T,R<:ImplicitFiniteDifferences{T}} = Val(true)
-function LazyArrays._simplify(::typeof(*), Ac::AdjointBasisOrRestricted{R}, CD::CoulombDerivative, B::BasisOrRestricted{R}) where {T,R<:ImplicitFiniteDifferences{T}}
+function materialize_operator(Ac::AdjointBasisOrRestricted{R},
+                              CD::CoulombDerivative,
+                              B::BasisOrRestricted{R}) where {T,R<:ImplicitFiniteDifferences{T}}
     D = CD.D
     ∂ = implicit_derivative(T, ApplyQuasiArray(*,Ac,D,B), 1)
     if first(indices(parent(Ac),2)) == first(indices(B,2)) == 1
@@ -653,8 +714,10 @@ function LazyArrays._simplify(::typeof(*), Ac::AdjointBasisOrRestricted{R}, CD::
     ∂
 end
 
-LazyArrays.simplifiable(::typeof(*), ::AdjointBasisOrRestricted{R}, ::QuasiAdjoint{T,<:CoulombDerivative}, ::CoulombDerivative, ::BasisOrRestricted{R}) where {T,R<:ImplicitFiniteDifferences{T}} = Val(true)
-function LazyArrays._simplify(::typeof(*), Ac::AdjointBasisOrRestricted{R}, CDc::QuasiAdjoint{T,<:CoulombDerivative}, CD::CoulombDerivative, B::BasisOrRestricted{R}) where {T,R<:ImplicitFiniteDifferences{T}}
+function materialize_operator(Ac::AdjointBasisOrRestricted{R},
+                              CDc::QuasiAdjoint{T,<:CoulombDerivative},
+                              CD::CoulombDerivative,
+                              B::BasisOrRestricted{R}) where {T,R<:ImplicitFiniteDifferences{T}}
     @assert parent(CDc).Z == CD.Z
     Dc = adjoint(parent(CDc).D)
     D = CD.D

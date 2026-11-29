@@ -281,48 +281,60 @@ function Base.zeros(A::BSplineOrRestricted{T}, B::BSplineOrRestricted{T}=A, ::Ty
 end
 
 # * Mass matrix
-@materialize function *(Ac::AdjointBSplineOrRestricted,
-                        B::BSplineOrRestricted)
-    T -> begin
-        Matrix(undef, parent(Ac), B, T)
-    end
-    dest::AbstractMatrix{T} -> begin
-        overlap_matrix!(dest, Ac, B)
-    end
+function operator_matrix(::Type{T},
+                         Ac::AdjointBSplineOrRestricted,
+                         B::BSplineOrRestricted) where T
+    Matrix(undef, parent(Ac), B, T)
+end
+
+function operator_matrix!(dest::AbstractMatrix,
+                          Ac::AdjointBSplineOrRestricted,
+                          B::BSplineOrRestricted)
+    overlap_matrix!(dest, Ac, B)
+    dest
 end
 
 metric(B::BSpline) = B.S
 
 # * Diagonal operators
 
-@materialize function *(Ac::AdjointBSplineOrRestricted,
-                        D::QuasiDiagonal,
-                        B::BSplineOrRestricted)
-    T -> begin
-        Matrix(undef, parent(Ac), B, T)
-    end
-    dest::AbstractMatrix{T} -> begin
-        # Evaluate the quasi-diagonal operator D on the quadrature roots
-        # of B.
-        op = Diagonal(getindex.(Ref(D.diag), locs(parent(B))))
-        overlap_matrix!(dest, Ac, B, op)
-    end
+function operator_matrix(::Type{T},
+                         Ac::AdjointBSplineOrRestricted,
+                         D::QuasiDiagonal,
+                         B::BSplineOrRestricted) where T
+    Matrix(undef, parent(Ac), B, T)
 end
 
-@materialize function *(Ac::AdjointBSplineOrRestricted,
-                        D::QuasiDiagonal,
-                        E::QuasiDiagonal,
-                        B::BSplineOrRestricted)
-    T -> begin
-        Matrix(undef, parent(Ac), B, T)
-    end
-    dest::AbstractMatrix{T} -> begin
-        # Evaluate the quasi-diagonal operators D & E on the quadrature roots
-        # of B.
-        op = Diagonal(getindex.(Ref(D.diag), locs(parent(B))) .*
-                      getindex.(Ref(E.diag), locs(parent(B))))
-        overlap_matrix!(dest, Ac, B, op)
-    end
+function operator_matrix!(dest::AbstractMatrix,
+                          Ac::AdjointBSplineOrRestricted,
+                          D::QuasiDiagonal,
+                          B::BSplineOrRestricted)
+    # Evaluate the quasi-diagonal operator D on the quadrature roots
+    # of B.
+    op = Diagonal(getindex.(Ref(D.diag), locs(parent(B))))
+    overlap_matrix!(dest, Ac, B, op)
+    dest
+end
+
+function operator_matrix(::Type{T},
+                         Ac::AdjointBSplineOrRestricted,
+                         D::QuasiDiagonal,
+                         E::QuasiDiagonal,
+                         B::BSplineOrRestricted) where T
+    Matrix(undef, parent(Ac), B, T)
+end
+
+function operator_matrix!(dest::AbstractMatrix,
+                          Ac::AdjointBSplineOrRestricted,
+                          D::QuasiDiagonal,
+                          E::QuasiDiagonal,
+                          B::BSplineOrRestricted)
+    # Evaluate the quasi-diagonal operators D & E on the quadrature roots
+    # of B.
+    op = Diagonal(getindex.(Ref(D.diag), locs(parent(B))) .*
+                  getindex.(Ref(E.diag), locs(parent(B))))
+    overlap_matrix!(dest, Ac, B, op)
+    dest
 end
 
 
