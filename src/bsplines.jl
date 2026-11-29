@@ -11,7 +11,7 @@ struct BSpline{T,R<:Real,
                XV<:AbstractVector{T},
                WV<:AbstractVector{R},
                BM<:AbstractMatrix{T},
-               SM<:AbstractMatrix{T}} <: Basis{T}
+               SM<:AbstractMatrix{T}} <: CompactBasis{T}
     t::KnotSet
     x::XV
     w::WV

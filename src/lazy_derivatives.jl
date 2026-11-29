@@ -11,8 +11,6 @@
 # ((B'*D')*D)*B`, we need to keep the partial products lazy, such
 # that all factors are collected before simplification.
 
-const CompactBasis = Union{AbstractFiniteDifferences,FEDVR,BSpline}
-
 LazyArrays.simplifiable(::typeof(*), ::Derivative, ::BasisOrRestricted{<:CompactBasis}) = Val(false)
 LazyArrays.simplifiable(::typeof(*), ::AdjointBasisOrRestricted{<:CompactBasis}, ::QuasiAdjoint{<:Any,<:Derivative}) = Val(false)
 

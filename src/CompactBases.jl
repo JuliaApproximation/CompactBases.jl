@@ -48,6 +48,16 @@ using FastGaussQuadrature
 using Format
 using RecipesBase
 
+"""
+    CompactBasis{T} <: Basis{T}
+
+Abstract supertype of all bases defined in this package, i.e. bases
+consisting of functions with compact support: finite-differences
+([`AbstractFiniteDifferences`](@ref)), [`FEDVR`](@ref), and
+[`BSpline`](@ref).
+"""
+abstract type CompactBasis{T} <: Basis{T} end
+
 vandermonde(B::Basis) = B[locs(B),:]
 
 include("distributions.jl")
@@ -135,7 +145,7 @@ function matrix_element_metric(B::BasisOrRestricted)
     same_metric(oS, S) ? I : (oS \ S)
 end
 
-export AbstractFiniteDifferences,
+export CompactBasis, AbstractFiniteDifferences,
     FiniteDifferences, StaggeredFiniteDifferences, ImplicitFiniteDifferences,
     Derivative, dot, QuasiDiagonal, Inclusion, .., distribution,
     FEDVR, Derivative, @elem, dot,

@@ -1,4 +1,4 @@
-abstract type AbstractFiniteDifferences{T} <: Basis{T} end
+abstract type AbstractFiniteDifferences{T} <: CompactBasis{T} end
 const RestrictedFiniteDifferences{T,B<:AbstractFiniteDifferences{T}} =
     RestrictedQuasiArray{T,2,B}
 const FiniteDifferencesOrRestricted = BasisOrRestricted{<:AbstractFiniteDifferences}

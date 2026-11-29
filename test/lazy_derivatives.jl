@@ -13,6 +13,8 @@
         BSpline(LinearKnotSet(5, 0, 2.0, 6)),
     ]
     @testset "$(nameof(typeof(B)))$(R === B ? "" : ", restricted")" for B in bases, R in (B, B[:,2:end-1])
+        @test B isa CompactBasis
+        @test unrestricted_basis(R) isa CompactBasis
         D = Derivative(axes(R,1))
 
         @test D*R isa QuasiArrays.ApplyQuasiMatrix

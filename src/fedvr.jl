@@ -1,6 +1,6 @@
 # * Basis construction
 
-struct FEDVR{T,R<:Real,O<:AbstractVector} <: Basis{T}
+struct FEDVR{T,R<:Real,O<:AbstractVector} <: CompactBasis{T}
     t::Vector{R}
     order::O
     i₀::Int
