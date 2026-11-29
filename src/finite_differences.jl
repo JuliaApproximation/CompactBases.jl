@@ -393,18 +393,22 @@ function LinearAlgebra.mul!(y::Y, ∂::ND, x::X,
                             α::Number=true, β::Number=false) where {Y<:AbstractVector,
                                                                     ND<:ImplicitDerivative,
                                                                     X<:AbstractVector}
-    mul!(y, ∂.Δ, x, α, β)
-    ldiv!(∂.M⁻¹, y)
-    lmul!(∂.c, y)
+    # y ← α*c*M⁻¹*Δ*x + β*y; note that only the first term should be
+    # multiplied by M⁻¹.
+    if iszero(β)
+        mul!(y, ∂.Δ, x)
+        ldiv!(∂.M⁻¹, y)
+        lmul!(α*∂.c, y)
+    else
+        tmp = ∂.Δ*x
+        ldiv!(∂.M⁻¹, tmp)
+        y .= (α*∂.c) .* tmp .+ β .* y
+    end
     y
 end
 
-function Base.copyto!(y::Y, ∂::Mul{<:Any,Tuple{<:ImplicitDerivative, X}}) where {X<:AbstractVector,Y<:AbstractVector}
-    C = ∂.C
-    mul!(C, ∂.A, ∂.B)
-    lmul!(∂.α, C)
-    C
-end
+Base.copyto!(y::AbstractVector, ∂::Mul{<:Any,<:Any,<:ImplicitDerivative,<:AbstractVector}) =
+    mul!(y, ∂.A, ∂.B)
 
 for op in [:(+), :(-)]
     for Mat in [:Diagonal, :UniformScaling]

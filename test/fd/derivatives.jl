@@ -105,6 +105,31 @@
             @test all(∂².M.ev .≈ (-1/2)*(-1/6))
         end
 
+        @testset "Action of ImplicitDerivative" begin
+            r = axes(R, 1)
+            D = Derivative(r)
+            n = size(R, 2)
+            x = randn(n)
+            y₀ = randn(n)
+            for ∂ in (R'D*R, R'D'D*R, 3*(R'D'D*R))
+                ref = ∂.c*(∂.M \ (∂.Δ*x))
+                @test ∂*x ≈ ref
+                @test mul!(similar(x), ∂, x) ≈ ref
+                @test mul!(fill(NaN, n), ∂, x) ≈ ref
+                @test mul!(similar(x), ∂, x, 2.0, 0.0) ≈ 2ref
+                # The previous contents of y should only be scaled by
+                # β, and not be acted on by M⁻¹.
+                @test mul!(copy(y₀), ∂, x, 1.0, 1.0) ≈ ref + y₀
+                @test mul!(copy(y₀), ∂, x, 2.0, -0.5) ≈ 2ref - 0.5y₀
+                # Accumulating the actions of several operators
+                y = zeros(n)
+                mul!(y, Diagonal(y₀), x, 1.0, 1.0)
+                mul!(y, ∂, x, 1.0, 1.0)
+                @test y ≈ y₀ .* x + ref
+                @test copyto!(similar(x), LazyArrays.ArrayLayouts.Mul(∂, x)) ≈ ref
+            end
+        end
+
         @testset "Restricted bases" begin
             R̃ = R[:, 1:5]
             D = Derivative(axes(R̃, 1))
