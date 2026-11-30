@@ -99,9 +99,27 @@ BSpline{Float64} basis with ExpKnotSet(Float64) of  on order k = 5 (quartic) on 
 
 ## Reference
 
-```@index
+```@docs
+CompactBases.CompactBasis
+CompactBases.BasisOrthogonality
+CompactBases.Ortho
+CompactBases.Orthogonal
+CompactBases.Orthonormal
+CompactBases.NonOrthogonal
+orthogonality
+CompactBases.assert_compatible_bases
+CompactBases.locs
+CompactBases.centers
+CompactBases.vandermonde
+CompactBases.metric
+CompactBases.metric_shape
+CompactBases.operator_matrix
+CompactBases.operator_matrix!
+CompactBases.has_operator_matrix
+CompactBases.materialize_operator
+CompactBases.change_interval!
+CompactBases.LinearOperator
 ```
 
-```@autodocs
-Modules = [CompactBases]
+```@index
 ```

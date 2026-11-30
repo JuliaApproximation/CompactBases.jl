@@ -152,7 +152,7 @@ guarantee that no divisions by zero will occur.
 
 [^1]: NB that the Wikipedia article uses 0-based indexing, whereas de Boor and CompactBases.jl use 1-based indexing.
 
-## Integrals
+## [Integrals](@id bspline-integrals)
 
 Since the B-splines are piecewise polynomials, they can be exactly
 integrated using [Gauß–Legendre
@@ -347,3 +347,10 @@ given by
 $$\begin{equation}
 \vec{f} = \mat{L}^{-1}\mat{S}\vec{g}.
 \end{equation}$$
+
+## Reference
+
+```@docs
+CompactBases.deBoor
+CompactBases.UnitVector
+```

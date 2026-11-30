@@ -12,7 +12,7 @@ other kind of `AbstractVector`.
 
 Since the quadrature weights in the non-uniform case are
 location-dependent, they are baked into to the expansion coefficients
-(as in the [FE-DVR case](@ref FE-DVR quadrature)), such that
+(as in the [`FEDVR`](@ref) case), such that
 ```math
 \int\diff{x} f(x) \approx \sum_i f_i,
 ```

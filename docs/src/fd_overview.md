@@ -50,3 +50,15 @@ is lacking. Since the library was developed mostly with calculation
 in atomic physics in mind, there is some special support for singular
 Coulomb potentials built-in, which will remain there until the
 functionality has been sufficiently generalized.
+
+## Reference
+
+```@docs
+CompactBases.AbstractFiniteDifferences
+FiniteDifferences
+ImplicitFiniteDifferences
+StaggeredFiniteDifferences
+step
+CompactBases.local_step
+CompactBases.CoulombDerivative
+```

@@ -37,7 +37,7 @@ julia> ∇ = B'D*B
    ⋅           ⋅           -0.0833333    -0.416667     0.5
 ```
 
-## Diagonal operators
+## [Diagonal operators](@id bspline-diagonal-operators)
 
 Diagonal operators are operators that only depend on the coordinate;
 they are also called local operators. Typical examples are potentials,

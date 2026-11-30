@@ -50,6 +50,11 @@ function logo()
         margins(0.1, 0.1)
         axis("off")
     end
+
+    asset_dir = joinpath(@__DIR__, "src", "assets")
+    mkpath(asset_dir)
+    @assert isdir(asset_dir)
+
     savedocfig("logo", "assets")
 end
 

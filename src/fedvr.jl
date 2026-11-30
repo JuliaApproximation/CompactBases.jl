@@ -1,5 +1,12 @@
 # * Basis construction
 
+"""
+    FEDVR
+
+Finite-element discrete-variable representation.
+
+Mostly inspired by Rescigno & McCurdy (2000).
+"""
 struct FEDVR{T,R<:Real,O<:AbstractVector} <: CompactBasis{T}
     t::Vector{R}
     order::O

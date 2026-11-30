@@ -75,7 +75,6 @@ corresponding weights, given on the elementary interval $[-1,1]$.
 
 ```@docs
 CompactBases.num_quadrature_points
-CompactBases.lgwt!
 CompactBases.lgwt
 ```
 

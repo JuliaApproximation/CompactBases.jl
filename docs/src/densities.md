@@ -85,7 +85,7 @@ interpolation points ``\vec{x}`` and thus their Vandermonde matrices
 must have the same number of rows. For simplicity, CompactBases.jl
 assumes that ``\ket{B_i}`` and ``\ket{C_i}`` are the same and that
 ``\ket{A_i}`` is "compatible" (checked by
-[`assert_compatible_bases`](@ref)).
+[`CompactBases.assert_compatible_bases`](@ref)).
 
 For orthogonal bases such as finite-difference and FE-DVR, where the
 Vandermonde matrix is diagonal and same for both bases, the above
@@ -280,7 +280,7 @@ Density
 FunctionProduct{Conjugated}(R::CompactBases.BasisOrRestricted, L::CompactBases.BasisOrRestricted,
                             ::Type{T}=promote_type(eltype(R), eltype(L))) where {Conjugated,T}
 FunctionProduct{Conjugated}(f, g) where Conjugated
-Base.copyto!(ρ::FunctionProduct{Conjugated}, f::AbstractVector, g::AbstractVector) where Conjugated
+Base.copyto!(ρ::FunctionProduct{Conjugated}, f::AbstractVecOrMat, g::AbstractVecOrMat) where Conjugated
 Base.copyto!(ρ::FunctionProduct, f, g)
 ```
 

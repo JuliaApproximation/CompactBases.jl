@@ -53,8 +53,7 @@ jobs:
       - run: |
           julia --project=docs -e '
             using Pkg
-            Pkg.instantiate()
-            pkg"add https://github.com/jagot/Jagot.jl.git"'
+            Pkg.instantiate()'
       - uses: julia-actions/julia-docdeploy@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

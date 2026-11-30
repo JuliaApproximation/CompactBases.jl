@@ -1,3 +1,8 @@
+"""
+    AbstractFiniteDifferences
+
+Base type of all finite-difference implementations.
+"""
 abstract type AbstractFiniteDifferences{T} <: CompactBasis{T} end
 const RestrictedFiniteDifferences{T,B<:AbstractFiniteDifferences{T}} =
     RestrictedQuasiArray{T,2,B}
@@ -21,6 +26,13 @@ step(::Uniform, B::AbstractFiniteDifferences) = step(locs(B))
 # All-the-same, we define step for non-uniform grids to make the mass
 # matrix and derivative stencils work properly.
 step(::NonUniform, B::AbstractFiniteDifferences{T}) where T = one(T)
+
+"""
+    step
+
+Returns the grid step. Does not make sense for non-uniform grids, in
+which case it returns unity for convenience.
+"""
 step(B::AbstractFiniteDifferences) = step(distribution(B), B)
 
 """
@@ -177,6 +189,11 @@ end
 
 # * Various finite differences
 # ** Cartesian finite differences
+"""
+    FiniteDifferences
+
+Ordinary, uniform-spacing, finite differences
+"""
 struct FiniteDifferences{T,R<:AbstractRange{T}} <: AbstractFiniteDifferences{T}
     r::R
 end
@@ -306,6 +323,12 @@ show(io::IO, B::StaggeredFiniteDifferences{T,<:AbstractRange}) where T =
     write(io, "Staggered finite differences basis {$T} on $(axes(B,1).domain) with $(size(B,2)) points spaced by ρ = $(step(B))")
 
 # ** Implicit finite differences
+
+"""
+    ImplicitFiniteDifferences
+
+See Lele (1992), Muller (1999), and Patchkovskii & Muller (2016)
+"""
 struct ImplicitFiniteDifferences{T,V<:AbstractVector{T}} <: AbstractFiniteDifferences{T}
     r::V
 

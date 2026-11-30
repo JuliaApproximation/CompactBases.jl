@@ -51,10 +51,11 @@ julia> S = B'B
 
 ## Number of quadrature points
 
-As explained in the theory section on [Integrals](@ref), Gauß–Legendre
-quadrature is used to approximate integrals between B-splines. It is
-possible to decide how many quadrature points are used by passing an
-argument to the [`BSpline`](@ref) constructor:
+As explained in the theory section on [integrals](@ref
+bspline-integrals), Gauß–Legendre quadrature is used to approximate
+integrals between B-splines. It is possible to decide how many
+quadrature points are used by passing an argument to the
+[`BSpline`](@ref) constructor:
 
 ```julia
 julia> B = BSpline(t,4)

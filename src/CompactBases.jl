@@ -58,7 +58,28 @@ consisting of functions with compact support: finite-differences
 """
 abstract type CompactBasis{T} <: Basis{T} end
 
+"""
+    vandermonde(B)
+
+Returns the Vandermonde matrix suitable for interpolating functions
+over a basis.
+"""
 vandermonde(B::Basis) = B[locs(B),:]
+
+"""
+    locs(B)
+
+Returns the interpolation nodes of a basis.
+"""
+function locs end
+
+"""
+    assert_compatible_bases(A, B)
+
+Assert that `A` and `B` are compatible for a certain operation,
+typically a bilinear form.
+"""
+function assert_compatible_bases end
 
 include("distributions.jl")
 include("orthogonality.jl")

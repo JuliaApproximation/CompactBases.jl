@@ -211,7 +211,7 @@ numerically unstable, leading to very large coefficients at the edges
 of ``D``. Going _to_ finite-differences is always stable, even though
 the results may not be accurate.
 
-![Transforms between bases](../figures/basis_transforms.svg)
+![Transforms between bases](figures/basis_transforms.svg)
 
 ## Reference
 

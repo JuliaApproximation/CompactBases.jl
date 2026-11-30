@@ -18,7 +18,8 @@ $[\mat{B}^{-1}(\mat{A}-\sigma\mat{B})]^{-1}\vec{V}_i=(\mat{A}-\sigma\mat{B})^{-1
 where $\sigma$ is a _shift_ in whose vicinity we hope to find the true
 eigenvalue.
 
-This can be accomplished with the aid of [`ShiftAndInvert`](@ref).
+This can be accomplished with the aid of
+[`CompactBases.ShiftAndInvert`](@ref).
 
 ## Non-relativistic hydrogen (Schrödinger equation)
 
@@ -60,9 +61,9 @@ P_{n\ell}(r) = E_{n\ell}P_{n\ell}(r).
 
 This equation can be solved with B-splines (and exactly).
 
-We will yet again (as in [Diagonal operators](@ref)) illustrate the
-effect of different knot sets on the solution. Again, we use the
-following two basis sets:
+We will yet again (as in [Diagonal operators](@ref
+bspline-diagonal-operators)) illustrate the effect of different knot
+sets on the solution. Again, we use the following two basis sets:
 
 ```julia
 julia> k = 7
@@ -127,3 +128,10 @@ exponential knot set:
 |   5 |    -0.02000 |     -0.01994 |         5.60046e-05 |          -0.01994 |              5.63700e-05 |
 
 ![Hydrogen eigenstates](../figures/bsplines/hydrogen-eigenstates.svg)
+
+
+## Reference
+
+```@docs
+CompactBases.ShiftAndInvert
+```
